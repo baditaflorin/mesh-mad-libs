@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MeshNameInput, type MeshConfig, type YRoom } from "@baditaflorin/mesh-common";
+import { parseSlots, renderStory, withArticle } from "./story";
 
 type Props = { room: YRoom | null; config: MeshConfig };
 
@@ -9,19 +10,6 @@ const NAME_KEY = (prefix: string) => `${prefix}:displayName`;
 
 const DEFAULT_TEMPLATE =
   'The {adjective} {noun} {verb past tense} across the {place} while shouting "{exclamation}!". Then it {verb past tense} a {adjective} {noun}.';
-
-function parseSlots(template: string): string[] {
-  const out: string[] = [];
-  const re = /\{([^}]+)\}/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(template))) out.push(m[1]!);
-  return out;
-}
-
-function renderStory(template: string, slots: string[]): string {
-  let i = 0;
-  return template.replace(/\{[^}]+\}/g, () => slots[i++] ?? "___");
-}
 
 export function Feature({ room, config }: Props) {
   if (!room) {
@@ -206,7 +194,7 @@ function Body({ room, config }: { room: YRoom; config: MeshConfig }) {
                       next[i] = e.target.value;
                       setDraft(next);
                     }}
-                    placeholder={`a ${label}`}
+                    placeholder={withArticle(label)}
                     maxLength={60}
                   />
                 </label>
